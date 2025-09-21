@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Flores para ti 💛</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(to bottom, #87ceeb, #fefbd8);
+      overflow: hidden;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .garden {
+      display: flex;
+      gap: 50px;
+      animation: fadeIn 3s ease forwards;
+    }
+
+    /* Girasoles */
+    .sunflower {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform: scale(0);
+      animation: bloom 3s ease forwards;
+    }
+
+    .petal {
+      position: absolute;
+      width: 80px;
+      height: 40px;
+      background: radial-gradient(circle at 30% 30%, #ffeb3b, #fbc02d);
+      border-radius: 50% 50% 50% 50%;
+      transform-origin: center bottom;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .center {
+      width: 90px;
+      height: 90px;
+      background: radial-gradient(circle at 30% 30%, #5d4037, #3e2723);
+      border-radius: 50%;
+      box-shadow: inset 0 4px 8px rgba(0,0,0,0.4);
+      z-index: 2;
+    }
+
+    /* Animaciones */
+    @keyframes bloom {
+      to {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Texto TE AMO */
+    .message {
+      position: absolute;
+      font-size: 60px;
+      font-weight: bold;
+      color: #e91e63;
+      text-shadow: 0 0 10px white, 0 0 20px yellow;
+      opacity: 0;
+      animation: showMessage 1s ease forwards;
+      animation-delay: 4s;
+    }
+
+    @keyframes showMessage {
+      to { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Lienzo de fuegos artificiales */
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="garden">
+    <div class="sunflower" id="flower1">
+      <div class="center"></div>
+    </div>
+    <div class="sunflower" id="flower2">
+      <div class="center"></div>
+    </div>
+  </div>
+  <div class="message">💥 TE AMO 💥</div>
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    // Crear pétalos para cada girasol
+    function createPetals(flowerId, numPetals = 20) {
+      const flower = document.getElementById(flowerId);
+      for (let i = 0; i < numPetals; i++) {
+        const petal = document.createElement('div');
+        petal.classList.add('petal');
+        const angle = (360 / numPetals) * i;
+        petal.style.transform = `rotate(${angle}deg) translateY(-70px)`;
+        flower.appendChild(petal);
+      }
+    }
+
+    createPetals("flower1");
+    createPetals("flower2");
+
+    // Fuegos artificiales
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.radius = Math.random() * 3 + 2;
+        this.color = color;
+        this.speedX = (Math.random() - 0.5) * 8;
+        this.speedY = (Math.random() - 0.5) * 8;
+        this.alpha = 1;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.alpha -= 0.02;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    let particles = [];
+
+    function explode(x, y) {
+      const colors = ["#ff1744", "#ff9100", "#ffea00", "#00e676", "#2979ff", "#d500f9"];
+      for (let i = 0; i < 50; i++) {
+        particles.push(new Particle(x, y, colors[Math.floor(Math.random() * colors.length)]));
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, i) => {
+        p.update();
+        p.draw();
+        if (p.alpha <= 0) particles.splice(i, 1);
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Lanzar fuegos al mostrar mensaje
+    setTimeout(() => {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => explode(Math.random() * canvas.width, Math.random() * canvas.height / 2), i * 500);
+      }
+    }, 4500);
+  </script>
+</body>
+</html>
